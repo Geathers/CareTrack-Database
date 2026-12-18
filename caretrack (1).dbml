@@ -1,0 +1,41 @@
+// CareTrack — Assisted Living Management System
+// SQLite-compatible relational design; all sample data is fictional.
+Table residents {
+  resident_id integer [pk, not null]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  admission_date date [not null]
+}
+
+Table caregivers {
+  caregiver_id integer [pk, not null]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  job_title varchar(60) [not null]
+}
+
+Table services {
+  service_id integer [pk, not null]
+  service_name varchar(80) [not null, unique]
+}
+
+Table appointments {
+  appointment_id integer [pk, not null]
+  resident_id integer [not null, ref: > residents.resident_id]
+  caregiver_id integer [not null, ref: > caregivers.caregiver_id]
+  appointment_date date [not null]
+  appointment_time time [not null]
+  status varchar(15) [not null, note: 'Scheduled, Completed, or Cancelled']
+  checks {
+    `status IN ('Scheduled', 'Completed', 'Cancelled')`
+  }
+}
+
+Table appointment_services {
+  appointment_id integer [not null, ref: > appointments.appointment_id]
+  service_id integer [not null, ref: > services.service_id]
+
+  indexes {
+    (appointment_id, service_id) [pk]
+  }
+}
